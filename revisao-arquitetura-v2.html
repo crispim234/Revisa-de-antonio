@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revisão de Arquitetura de Computadores</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: #0f1419;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+        }
+
+        code, pre {
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background-color: #1a1f2e;
+            border-right: 1px solid #2a3142;
+            overflow-y: auto;
+            padding: 24px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .sidebar h1 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .sidebar > p {
+            font-size: 14px;
+            color: #888888;
+            margin-bottom: 32px;
+        }
+
+        .sidebar-section {
+            margin-bottom: 32px;
+        }
+
+        .sidebar-section h2 {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #666666;
+            margin-bottom: 12px;
+        }
+
+        .sidebar-section .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: none;
+            background-color: transparent;
+            color: #e0e0e0;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 150ms ease;
+            text-align: left;
+        }
+
+        .sidebar-button:hover {
+            background-color: #2a3142;
+        }
+
+        .sidebar-button.active {
+            background-color: #0066ff;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 6px;
+            background-color: transparent;
+            border: none;
+            color: #e0e0e0;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 150ms ease;
+            text-align: left;
+        }
+
+        .category-item:hover {
+            background-color: #2a3142;
+        }
+
+        .category-item.active {
+            background-color: #0066ff;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .chevron {
+            width: 16px;
+            height: 16px;
+            transition: transform 150ms ease;
+            flex-shrink: 0;
+        }
+
+        .category-item.active .chevron {
+            transform: rotate(180deg);
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+            background-color: #0f1419;
+        }
+
+        .content-wrapper {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid #2a3142;
+            padding-bottom: 16px;
+        }
+
+        .tab-button {
+            padding: 10px 16px;
+            border: none;
+            background-color: transparent;
+            color: #888888;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 150ms ease;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -17px;
+        }
+
+        .tab-button:hover {
+            color: #e0e0e0;
+        }
+
+        .tab-button.active {
+            color: #0066ff;
+            border-bottom-color: #0066ff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Content Section */
+        .content-section {
+            margin-bottom: 32px;
+        }
+
+        .content-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #ffffff;
+        }
+
+        .content-card {
+            background-color: #1a1f2e;
+            border: 1px solid #2a3142;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        .content-card h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            color: #0066ff;
+        }
+
+        .content-card p {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #d0d0d0;
+            margin-bottom: 12px;
+        }
+
+        .content-card ul, .content-card ol {
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .content-card li {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #d0d0d0;
+            margin-bottom: 8px;
+        }
+
+        .code-block {
+            background-color: #0f1419;
+            border: 1px solid #2a3142;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 12px 0;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            color: #00ff00;
+            overflow-x: auto;
+        }
+
+        .highlight {
+            color: #0066ff;
+            font-weight: 600;
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            gap: 16px;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            width: 48px;
+            height: 48px;
+            color: #666666;
+        }
+
+        .empty-state h2 {
+            font-size: 20px;
+            color: #ffffff;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            color: #888888;
+            max-width: 400px;
+        }
+
+        /* Progress Bar */
+        .progress-section {
+            margin-bottom: 24px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .progress-header span {
+            font-size: 14px;
+            font-family: 'IBM Plex Mono', monospace;
+            color: #888888;
+        }
+
+        .progress-header .current {
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #2a3142;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #0066ff;
+            transition: width 300ms ease;
+        }
+
+        /* Question Card */
+        .question-card {
+            background-color: #1a1f2e;
+            border: 1px solid #2a3142;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #2a3142;
+        }
+
+        .question-number {
+            font-size: 12px;
+            font-family: 'IBM Plex Mono', monospace;
+            color: #888888;
+        }
+
+        .question-type {
+            font-size: 12px;
+            padding: 4px 8px;
+            background-color: #2a3142;
+            color: #0066ff;
+            border-radius: 4px;
+        }
+
+        .question-category {
+            font-size: 13px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .question-text {
+            font-size: 16px;
+            color: #e0e0e0;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        /* Options */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            border: 1px solid #2a3142;
+            border-radius: 8px;
+            background-color: #0f1419;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+
+        .option:hover:not(.option.answered) {
+            background-color: #1a1f2e;
+            border-color: #0066ff;
+        }
+
+        .option.selected:not(.option.answered) {
+            background-color: #0066ff;
+            background-color: rgba(0, 102, 255, 0.1);
+            border-color: #0066ff;
+        }
+
+        .option.correct {
+            background-color: rgba(34, 197, 94, 0.1);
+            border-color: #22c55e;
+        }
+
+        .option.incorrect {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+        }
+
+        .option.answered {
+            cursor: default;
+        }
+
+        .option-letter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .option-text {
+            flex: 1;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #e0e0e0;
+        }
+
+        .option-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        /* Explanation */
+        .explanation {
+            padding: 16px;
+            background-color: rgba(0, 102, 255, 0.1);
+            border: 1px solid #0066ff;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .explanation-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .explanation-title {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            color: #0066ff;
+        }
+
+        .explanation-toggle {
+            width: 16px;
+            height: 16px;
+            transition: transform 150ms ease;
+        }
+
+        .explanation-content {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #0066ff;
+            font-size: 14px;
+            color: #d0d0d0;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .explanation-content.open {
+            display: block;
+        }
+
+        /* Discursive Note */
+        .discursive-note {
+            padding: 16px;
+            background-color: #2a3142;
+            border: 1px solid #3a4252;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            color: #888888;
+            font-style: italic;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .button {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #2a3142;
+            border-radius: 8px;
+            background-color: transparent;
+            color: #e0e0e0;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 150ms ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+
+        .button:hover:not(:disabled) {
+            background-color: #2a3142;
+            border-color: #0066ff;
+            color: #0066ff;
+        }
+
+        .button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .button.primary {
+            background-color: #0066ff;
+            color: #ffffff;
+            border-color: #0066ff;
+        }
+
+        .button.primary:hover:not(:disabled) {
+            background-color: #0052cc;
+            border-color: #0052cc;
+        }
+
+        /* Navigation */
+        .navigation {
+            display: flex;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-button {
+            padding: 8px 12px;
+            border: 1px solid #2a3142;
+            border-radius: 6px;
+            background-color: transparent;
+            color: #e0e0e0;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 150ms ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-button:hover:not(:disabled) {
+            background-color: #2a3142;
+            border-color: #0066ff;
+            color: #0066ff;
+        }
+
+        .nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .page-numbers {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .page-number {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: 1px solid #2a3142;
+            border-radius: 6px;
+            background-color: transparent;
+            color: #e0e0e0;
+            font-size: 12px;
+            font-family: 'IBM Plex Mono', monospace;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+
+        .page-number:hover {
+            background-color: #2a3142;
+            border-color: #0066ff;
+            color: #0066ff;
+        }
+
+        .page-number.active {
+            background-color: #0066ff;
+            color: #ffffff;
+            border-color: #0066ff;
+            font-weight: 600;
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            padding: 16px;
+            background-color: #1a1f2e;
+            border: 1px solid #2a3142;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            font-family: 'IBM Plex Mono', monospace;
+            color: #888888;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 700;
+            color: #0066ff;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #3a4252;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4a5262;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h1>Revisão</h1>
+            <p>Arquitetura de Computadores</p>
+
+            <div class="sidebar-section">
+                <h2>Modo</h2>
+                <div class="button-group">
+                    <button class="sidebar-button active" data-mode="content">📚 Conteúdo</button>
+                    <button class="sidebar-button" data-mode="simulado">⚡ Simulado</button>
+                </div>
+            </div>
+
+            <div class="sidebar-section" id="filterSection" style="display: none;">
+                <h2>Tipo de Questão</h2>
+                <div class="button-group">
+                    <button class="sidebar-button active" data-filter="all">📚 Todas</button>
+                    <button class="sidebar-button" data-filter="multiple-choice">❓ Múltipla Escolha</button>
+                    <button class="sidebar-button" data-filter="discursive">⚡ Discursivas</button>
+                </div>
+            </div>
+
+            <div class="sidebar-section" id="categorySection" style="display: none;">
+                <h2>Categorias</h2>
+                <div class="category-list" id="categoryList"></div>
+            </div>
+
+            <div class="sidebar-section">
+                <h2>Tópicos</h2>
+                <div class="category-list" id="topicList"></div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <div class="content-wrapper">
+                <!-- Content Tab -->
+                <div id="contentTab" class="tab-content active">
+                    <div id="contentArea"></div>
+                </div>
+
+                <!-- Simulado Tab -->
+                <div id="simuladoTab" class="tab-content">
+                    <div id="simuladoArea"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Dados das questões
+        const questions = [
+            {
+                id: 1,
+                type: "multiple-choice",
+                category: "Componentes de Hardware",
+                question: "Em relação aos componentes da arquitetura de hardware de computadores, assinale a alternativa correta:",
+                options: [
+                    "O barramento de dados é responsável apenas pela alimentação elétrica dos dispositivos conectados à placa-mãe.",
+                    "A memória ROM é utilizada como principal área de trabalho do processador, sendo volátil e apagada ao desligar o computador.",
+                    "O chipset da placa-mãe é uma unidade de armazenamento secundário responsável por guardar dados permanentemente.",
+                    "A Unidade Central de Processamento (CPU) é responsável por buscar, decodificar e executar instruções, além de controlar o fluxo de dados entre os demais componentes do computador.",
+                    "Os caches L1 e L2 da CPU realizam operações matemáticas e lógicas complexas, como multiplicações e divisões."
+                ],
+                correctAnswer: 3,
+                explanation: "A CPU é a unidade central que controla todas as operações. As outras alternativas contêm conceitos incorretos sobre barramento, ROM, chipset e cache."
+            },
+            {
+                id: 2,
+                type: "multiple-choice",
+                category: "Arquitetura e Organização",
+                question: "Sobre hardware e arquitetura de computadores, analise as afirmações a seguir e assinale a alternativa correta:",
+                options: [
+                    "A frequência do clock determina o número de ciclos por segundo.",
+                    "Arquiteturas CISC se destacam por terem mais registradores de propósito geral que RISC.",
+                    "O pipeline faz com que o processador execute uma instrução por vez.",
+                    "A memória cache substitui a RAM.",
+                    "A memória RAM não é volátil."
+                ],
+                correctAnswer: 0,
+                explanation: "A frequência do clock determina o número de ciclos por segundo. As demais afirmações são falsas: RISC tem mais registradores, pipeline executa múltiplas instruções, cache não substitui RAM, e RAM é volátil."
+            },
+            {
+                id: 3,
+                type: "multiple-choice",
+                category: "Arquitetura de Von Neumann",
+                question: "Indique a característica central da arquitetura de Von Neumann na história da computação:",
+                options: [
+                    "Memória única para dados e instruções com execução sequencial controlada.",
+                    "Separação física entre memórias de dados e de instruções.",
+                    "Processamento analógico contínuo sem discretização.",
+                    "Execução paralela massiva em milhares de núcleos.",
+                    "Entrada e saída por cartões sem uso de memória interna."
+                ],
+                correctAnswer: 0,
+                explanation: "Von Neumann propôs uma memória única para dados e instruções com execução sequencial. A separação de memória é característica de Harvard, não Von Neumann."
+            },
+            {
+                id: 4,
+                type: "multiple-choice",
+                category: "Componentes de Hardware",
+                question: "Na arquitetura clássica de computadores, qual é um componente fundamental?",
+                options: [
+                    "Firmware",
+                    "BIOS",
+                    "Unidade Central de Processamento (CPU)",
+                    "Sistema Operacional",
+                    "Barramento (Bus)"
+                ],
+                correctAnswer: 2,
+                explanation: "A CPU é um componente fundamental de hardware. BIOS é firmware, Sistema Operacional é software, e Barramento é um componente de conexão."
+            },
+            {
+                id: 5,
+                type: "multiple-choice",
+                category: "Conversão de Números",
+                question: "Indique com qual sequência o número inteiro 200 é representado em hexadecimal:",
+                options: ["FE", "C6", "B1", "C8", "D2"],
+                correctAnswer: 3,
+                explanation: "200 em decimal = C8 em hexadecimal. (12 × 16 + 8 = 192 + 8 = 200)"
+            },
+            {
+                id: 6,
+                type: "multiple-choice",
+                category: "Aritmética Binária",
+                question: "Na aritmética computacional, efetue a soma: 01101001₂ + 00011111₂",
+                options: ["10001000₂", "10000100₂", "01111000₂", "10011000₂", "01000110₂"],
+                correctAnswer: 3,
+                explanation: "01101001₂ (105) + 00011111₂ (31) = 10011000₂ (152)"
+            },
+            {
+                id: 7,
+                type: "multiple-choice",
+                category: "Componentes de Hardware",
+                question: "O conjunto que representa a arquitetura básica do computador é:",
+                options: [
+                    "CPU – Teclado – Monitor.",
+                    "Windows – Linux – macOS.",
+                    "Internet – Placa de vídeo – HD.",
+                    "CPU – Memória – Dispositivos de Entrada/Saída.",
+                    "BIOS – Impressora – Planilha."
+                ],
+                correctAnswer: 3,
+                explanation: "A arquitetura básica consiste em CPU, Memória e Dispositivos de E/S. Os outros conjuntos misturam periféricos, sistemas operacionais ou softwares."
+            },
+            {
+                id: 8,
+                type: "multiple-choice",
+                category: "Unidade Central de Processamento",
+                question: "É correto afirmar que a UCP é considerada a unidade 'ativa' porque:",
+                options: [
+                    "armazena dados permanentemente.",
+                    "controla apenas dispositivos de entrada.",
+                    "coordena e executa instruções e operações.",
+                    "alimenta eletricamente o sistema.",
+                    "gerencia exclusivamente a memória secundária."
+                ],
+                correctAnswer: 2,
+                explanation: "A UCP é ativa porque coordena e executa instruções. Armazenamento permanente é função da memória secundária, não da UCP."
+            },
+            {
+                id: 9,
+                type: "multiple-choice",
+                category: "Componentes de Hardware",
+                question: "No contexto da arquitetura básica de computadores, assinale a alternativa correta:",
+                options: [
+                    "RAM armazena dados permanentemente.",
+                    "O processador executa instruções e coordena as operações do sistema.",
+                    "Disco rígido faz comunicação direta com o processador.",
+                    "Placa-mãe não influencia desempenho.",
+                    "Cache armazena dados permanentemente."
+                ],
+                correctAnswer: 1,
+                explanation: "O processador executa instruções e coordena operações. RAM é volátil, cache é volátil, e a placa-mãe influencia significativamente o desempenho."
+            },
+            {
+                id: 10,
+                type: "multiple-choice",
+                category: "Aritmética Binária",
+                question: "Efetue a soma dos números binários abaixo: 01011011₂ + 00101101₂",
+                options: ["10001000₂", "10001000₂", "01000110₂", "10011000₂", "01111000₂"],
+                correctAnswer: 0,
+                explanation: "01011011₂ (91) + 00101101₂ (45) = 10001000₂ (136)"
+            },
+            {
+                id: 11,
+                type: "multiple-choice",
+                category: "Ciclo de Instrução",
+                question: "Qual é a sequência correta do ciclo de instrução?",
+                options: [
+                    "Execução → Decodificação → Busca",
+                    "Busca → Decodificação → Execução",
+                    "Busca → Execução → Decodificação",
+                    "Decodificação → Busca → Execução",
+                    "Execução → Busca → Decodificação"
+                ],
+                correctAnswer: 1,
+                explanation: "O ciclo padrão é Busca-Decodificação-Execução. Primeiro busca a instrução, depois decodifica, e finalmente executa."
+            },
+            {
+                id: 12,
+                type: "multiple-choice",
+                category: "Unidade Central de Processamento",
+                question: "Componentes internos da CPU:",
+                options: [
+                    "Registradores, Unidade de Controle e ULA",
+                    "Memória principal, secundária e barramentos",
+                    "Processador, interface e registrador",
+                    "Barramento, interface e memória",
+                    "Disco rígido, cache e processador"
+                ],
+                correctAnswer: 0,
+                explanation: "Os componentes internos da CPU são: Registradores (armazenamento rápido), Unidade de Controle (coordena operações) e ULA (realiza operações)."
+            },
+            {
+                id: 13,
+                type: "multiple-choice",
+                category: "Ciclo de Instrução",
+                question: "Componente responsável pelo ciclo de máquina:",
+                options: ["HD", "Chipset", "CPU", "Barramento", "Cache"],
+                correctAnswer: 2,
+                explanation: "A CPU é responsável pelo ciclo de máquina, que inclui busca, decodificação e execução de instruções."
+            },
+            {
+                id: 14,
+                type: "multiple-choice",
+                category: "Arquitetura de Von Neumann vs Harvard",
+                question: "Diferença entre Harvard e Von Neumann:",
+                options: [
+                    "Mais memória",
+                    "Mais unidades",
+                    "Separação de memória",
+                    "Acesso simultâneo",
+                    "Mais rápida"
+                ],
+                correctAnswer: 2,
+                explanation: "A principal diferença é que Harvard separa memória de dados e instruções, enquanto Von Neumann usa uma memória única."
+            },
+            {
+                id: 15,
+                type: "multiple-choice",
+                category: "Conversão de Números",
+                question: "Converta o número decimal 202₁₀ para hexadecimal:",
+                options: ["F2", "C8", "D2", "CA", "BE"],
+                correctAnswer: 2,
+                explanation: "202 em decimal = D2 em hexadecimal."
+            },
+            {
+                id: 16,
+                type: "multiple-choice",
+                category: "Aritmética Binária",
+                question: "Efetue a soma dos números binários abaixo: 01110110₂ + 00111001₂",
+                options: ["10101111₂", "10011111₂", "11101101₂", "10111101₂", "11001111₂"],
+                correctAnswer: 3,
+                explanation: "01110110₂ (118) + 00111001₂ (57) = 10101111₂ (175)"
+            },
+            {
+                id: 17,
+                type: "multiple-choice",
+                category: "Arquitetura e Organização",
+                question: "Área que define atributos visíveis ao programador:",
+                options: [
+                    "Microcomputadores",
+                    "Organização",
+                    "Sistema Operacional",
+                    "Arquitetura",
+                    "Unidades operacionais"
+                ],
+                correctAnswer: 3,
+                explanation: "Arquitetura de computadores refere-se aos atributos visíveis ao programador. Organização refere-se às unidades operacionais."
+            },
+            {
+                id: 18,
+                type: "multiple-choice",
+                category: "Arquitetura de Von Neumann",
+                question: "Princípio da arquitetura de von Neumann:",
+                options: [
+                    "Só instruções",
+                    "Hardware separado",
+                    "Dados e instruções na mesma memória",
+                    "Só dados",
+                    "Hardware reconfigurado"
+                ],
+                correctAnswer: 2,
+                explanation: "Von Neumann propôs que dados e instruções estejam na mesma memória, diferente de Harvard que as separa."
+            },
+            {
+                id: 19,
+                type: "multiple-choice",
+                category: "Arquitetura e Organização",
+                question: "Preencha as lacunas: 'A arquitetura de computadores refere-se aos atributos de um sistema visíveis ao programador... Já a organização de computadores diz respeito às unidades operacionais...'",
+                options: [
+                    "organização – arquitetura",
+                    "hardware – software",
+                    "memória – processador",
+                    "arquitetura – organização",
+                    "software – hardware"
+                ],
+                correctAnswer: 3,
+                explanation: "Arquitetura = atributos visíveis ao programador. Organização = unidades operacionais."
+            },
+            {
+                id: 20,
+                type: "multiple-choice",
+                category: "Arquitetura de Von Neumann",
+                question: "Característica de von Neumann:",
+                options: [
+                    "Pipeline",
+                    "Separação de memória",
+                    "Dados e instruções na mesma memória",
+                    "Paralelismo",
+                    "Cache independente"
+                ],
+                correctAnswer: 2,
+                explanation: "Von Neumann é caracterizado pela memória única para dados e instruções."
+            },
+            {
+                id: 21,
+                type: "multiple-choice",
+                category: "Memória",
+                question: "Memória volátil:",
+                options: ["Placa-mãe", "HD/SSD", "RAM", "CPU", "GPU"],
+                correctAnswer: 2,
+                explanation: "RAM é memória volátil (perde dados ao desligar). HD/SSD são não-voláteis."
+            },
+            {
+                id: 22,
+                type: "multiple-choice",
+                category: "Ciclo de Instrução",
+                question: "Sobre o ciclo de instrução do processador, assinale a correta:",
+                options: [
+                    "O processador executa instruções uma vez e depois para.",
+                    "O ciclo de instrução envolve buscar, decodificar e executar instruções continuamente.",
+                    "O processador apenas armazena dados.",
+                    "O ciclo ocorre apenas quando o usuário interage.",
+                    "O processador realiza apenas a execução."
+                ],
+                correctAnswer: 1,
+                explanation: "O ciclo de instrução é contínuo: busca → decodificação → execução, repetindo-se enquanto o processador está ativo."
+            },
+            {
+                id: 23,
+                type: "multiple-choice",
+                category: "Sistemas de Numeração",
+                question: "Sobre sistemas de numeração:",
+                options: [
+                    "O sistema binário usa base 10.",
+                    "Os sistemas binário, octal, decimal e hexadecimal possuem bases diferentes e permitem conversões entre si.",
+                    "Não é possível converter números entre sistemas.",
+                    "O sistema octal utiliza apenas os dígitos 0 a 7 e é baseado na base 8.",
+                    "O sistema hexadecimal utiliza dígitos de 0 a 9 e letras de A a F (10 a 15)."
+                ],
+                correctAnswer: 1,
+                explanation: "Todos os sistemas de numeração possuem bases diferentes (2, 8, 10, 16) e permitem conversões entre si."
+            },
+            {
+                id: 24,
+                type: "multiple-choice",
+                category: "Conversão de Números",
+                question: "Converta o número binário 101101₂ para decimal:",
+                options: ["45", "32", "50", "55", "38"],
+                correctAnswer: 0,
+                explanation: "101101₂ = 32 + 8 + 4 + 1 = 45₁₀"
+            },
+            {
+                id: 25,
+                type: "multiple-choice",
+                category: "Conversão de Números",
+                question: "Converta o número decimal 38₁₀ para binário:",
+                options: ["100110₂", "100111₂", "101000₂", "101001₂", "100101₂"],
+                correctAnswer: 0,
+                explanation: "38₁₀ = 32 + 4 + 2 = 100110₂"
+            },
+            {
+                id: 26,
+                type: "multiple-choice",
+                category: "Conversão de Números",
+                question: "Converta o número decimal 83₁₀ para octal:",
+                options: ["120₈", "123₈", "125₈", "130₈", "135₈"],
+                correctAnswer: 1,
+                explanation: "83₁₀ = 1×64 + 2×8 + 3 = 123₈"
+            },
+            {
+                id: 27,
+                type: "multiple-choice",
+                category: "Conversão de Números",
+                question: "Converta o número octal 157₈ para decimal:",
+                options: ["105", "108", "111", "114", "117"],
+                correctAnswer: 2,
+                explanation: "157₈ = 1×64 + 5×8 + 7 = 64 + 40 + 7 = 111₁₀"
+            },
+            {
+                id: 28,
+                type: "multiple-choice",
+                category: "Conversão de Números",
+                question: "Converta o número decimal 56₁₀ para octal:",
+                options: ["70₈", "71₈", "72₈", "73₈", "74₈"],
+                correctAnswer: 0,
+                explanation: "56₁₀ = 7×8 + 0 = 70₈"
+            },
+            {
+                id: 29,
+                type: "multiple-choice",
+                category: "Conversão de Números",
+                question: "Converta o número octal 45₈ para decimal:",
+                options: ["35", "37", "39", "41", "43"],
+                correctAnswer: 1,
+                explanation: "45₈ = 4×8 + 5 = 32 + 5 = 37₁₀"
+            },
+            {
+                id: 30,
+                type: "multiple-choice",
+                category: "Conversão de Números",
+                question: "Converta o número binário 110101₂ para octal:",
+                options: ["63₈", "64₈", "65₈", "66₈", "67₈"],
+                correctAnswer: 2,
+                explanation: "110101₂ = 6×8 + 5 = 65₈ (agrupando em trios: 110=6, 101=5)"
+            },
+            {
+                id: 31,
+                type: "multiple-choice",
+                category: "Conversão de Números",
+                question: "Converta o número binário 10101110₂ para hexadecimal:",
+                options: ["AC₁₆", "AD₁₆", "AE₁₆", "AF₁₆", "B0₁₆"],
+                correctAnswer: 2,
+                explanation: "10101110₂ = AE₁₆ (agrupando em quartetos: 1010=A, 1110=E)"
+            },
+            {
+                id: 32,
+                type: "multiple-choice",
+                category: "Conversão de Números",
+                question: "Converta o número octal 73₈ para binário:",
+                options: ["111010₂", "111011₂", "111100₂", "111101₂", "111110₂"],
+                correctAnswer: 1,
+                explanation: "73₈ = 111011₂ (7=111, 3=011)"
+            },
+            {
+                id: 33,
+                type: "multiple-choice",
+                category: "Conversão de Números",
+                question: "Converta o número hexadecimal 2F₁₆ para binário:",
+                options: ["00101110₂", "00101111₂", "00110000₂", "00110001₂", "00110010₂"],
+                correctAnswer: 1,
+                explanation: "2F₁₆ = 00101111₂ (2=0010, F=1111)"
+            },
+            {
+                id: 34,
+                type: "discursive",
+                category: "Ciclo de Instrução",
+                question: "Descreva como um processador executa programas na memória, detalhando o ciclo de instrução e por que ele se repete.",
+                explanation: "O processador executa programas através de um ciclo repetitivo: (1) BUSCA: recupera a instrução da memória usando o Program Counter; (2) DECODIFICAÇÃO: interpreta a instrução na Unidade de Controle; (3) EXECUÇÃO: realiza a operação na ULA. O ciclo se repete continuamente porque um programa consiste em múltiplas instruções sequenciais que devem ser executadas uma após a outra até o fim do programa."
+            },
+            {
+                id: 35,
+                type: "discursive",
+                category: "Sistemas de Numeração",
+                question: "Explique as características dos sistemas binário, octal, decimal e hexadecimal (bases e símbolos) e descreva como realizar conversões entre eles.",
+                explanation: "BINÁRIO (Base 2): usa símbolos 0-1. OCTAL (Base 8): usa símbolos 0-7. DECIMAL (Base 10): usa símbolos 0-9. HEXADECIMAL (Base 16): usa símbolos 0-9 e A-F. CONVERSÕES: (1) Para decimal: multiplique cada dígito pela base elevada à posição; (2) De decimal: divida sucessivamente pela base, pegando restos; (3) Entre bases: converta para decimal como intermediário, ou agrupe dígitos (binário↔octal em trios, binário↔hex em quartetos)."
+            },
+            {
+                id: 36,
+                type: "discursive",
+                category: "Sistema Operacional",
+                question: "Explique as principais funções de um sistema operacional (gerenciamento de processos, memória e E/S) e seu impacto no uso diário.",
+                explanation: "GERENCIAMENTO DE PROCESSOS: aloca tempo de CPU entre programas (multitarefa). GERENCIAMENTO DE MEMÓRIA: aloca RAM entre processos, protege espaços de memória. GERENCIAMENTO DE E/S: controla periféricos (teclado, mouse, impressora). IMPACTO: permite usar múltiplos programas simultaneamente, protege dados, oferece interface amigável, gerencia recursos eficientemente, evita travamentos."
+            },
+            {
+                id: 37,
+                type: "discursive",
+                category: "Sistema Operacional",
+                question: "Qual o papel do sistema operacional entre o hardware e os softwares aplicativos para garantir segurança e eficiência?",
+                explanation: "O SO atua como intermediário: (1) ABSTRAÇÃO: oferece interface padronizada para aplicativos acessarem hardware; (2) PROTEÇÃO: impede que um programa acesse memória de outro, protegendo dados; (3) COMPARTILHAMENTO: distribui recursos (CPU, RAM, disco) entre múltiplos programas; (4) EFICIÊNCIA: otimiza uso de recursos, evita desperdícios; (5) SEGURANÇA: controla permissões, autentica usuários, previne acessos não autorizados."
+            },
+            {
+                id: 38,
+                type: "discursive",
+                category: "Sistema Operacional",
+                question: "Explique os principais tipos de sistemas operacionais e suas características.",
+                explanation: "MONOUSUÁRIO/MONOTAREFA (DOS): um usuário, um programa. MONOUSUÁRIO/MULTITAREFA (Windows, macOS): um usuário, múltiplos programas. MULTIUSUÁRIO/MULTITAREFA (Linux, Unix): múltiplos usuários, múltiplos programas. TEMPO REAL: responde imediatamente a eventos (sistemas embarcados). CARACTERÍSTICAS: interface (CLI/GUI), estabilidade, compatibilidade, segurança, desempenho."
+            },
+            {
+                id: 39,
+                type: "discursive",
+                category: "Arquitetura e Organização",
+                question: "Explique a diferença entre arquitetura e organização de computadores, dando exemplos práticos de elementos de cada uma.",
+                explanation: "ARQUITETURA: atributos visíveis ao programador (conjunto de instruções, tipos de dados, modos de endereçamento). Exemplos: x86, ARM, MIPS. ORGANIZAÇÃO: implementação física (unidades funcionais, barramentos, memória cache). Exemplos: número de registradores, tamanho do cache, velocidade do barramento. Dois processadores com mesma arquitetura podem ter organizações diferentes e desempenhos distintos."
+            },
+            {
+                id: 40,
+                type: "discursive",
+                category: "Gerações de Computadores",
+                question: "Explique as principais gerações dos computadores, abordando as tecnologias (válvulas, transistores, etc.) e as mudanças em desempenho e custo.",
+                explanation: "1ª GERAÇÃO (1946-1956): válvulas eletrônicas, computadores gigantes, alto custo, baixa confiabilidade. 2ª GERAÇÃO (1956-1963): transistores, menor tamanho, mais confiável, custo reduzido. 3ª GERAÇÃO (1964-1971): circuitos integrados, computadores pessoais começam, desempenho aumenta. 4ª GERAÇÃO (1971-1980): microprocessadores, computadores pessoais populares, custo cai drasticamente. 5ª GERAÇÃO (1980-presente): computadores paralelos, inteligência artificial, internet, computação em nuvem."
+            }
+        ];
+
+        // Conteúdo educativo
+        const contentData = {
+            "Componentes de Hardware": {
+                title: "Componentes de Hardware",
+                content: `
+                    <h3>Introdução</h3>
+                    <p>Os componentes de hardware são as partes físicas de um computador. Entender cada componente é fundamental para compreender como um computador funciona.</p>
+                    
+                    <h3>Unidade Central de Processamento (CPU)</h3>
+                    <p>A CPU é o "cérebro" do computador. Ela executa instruções, realiza cálculos e controla o fluxo de dados entre os demais componentes. A velocidade da CPU é medida em GHz (gigahertz).</p>
+                    
+                    <h3>Memória RAM</h3>
+                    <p>A RAM (Random Access Memory) é uma memória volátil, ou seja, perde seus dados quando o computador é desligado. É usada para armazenar dados e programas que estão sendo executados no momento.</p>
+                    
+                    <h3>Memória ROM</h3>
+                    <p>A ROM (Read-Only Memory) é uma memória não-volátil que contém instruções para inicializar o computador. Diferente da RAM, seus dados não são perdidos ao desligar.</p>
+                    
+                    <h3>Barramento de Dados</h3>
+                    <p>O barramento é um conjunto de fios que conecta os componentes do computador, permitindo a transferência de dados entre eles. Sua largura (8, 16, 32, 64 bits) determina quantos dados podem ser transferidos simultaneamente.</p>
+                    
+                    <h3>Chipset</h3>
+                    <p>O chipset é um conjunto de circuitos integrados que controla a comunicação entre a CPU, memória e periféricos. Ele gerencia o fluxo de dados entre os componentes.</p>
+                    
+                    <h3>Cache</h3>
+                    <p>O cache é uma memória muito rápida localizada dentro ou próxima à CPU. Existem três níveis: L1 (mais rápido, menor), L2 e L3 (mais lento, maior). Armazena dados frequentemente acessados.</p>
+                `
+            },
+            "Ciclo de Instrução": {
+                title: "Ciclo de Instrução",
+                content: `
+                    <h3>O que é o Ciclo de Instrução?</h3>
+                    <p>O ciclo de instrução é o processo fundamental que o processador executa repetidamente para executar um programa. Cada ciclo consiste em três etapas principais.</p>
+                    
+                    <h3>Etapa 1: Busca (Fetch)</h3>
+                    <p>O processador busca a próxima instrução da memória usando o <span class="highlight">Program Counter (PC)</span>, que armazena o endereço da instrução atual. A instrução é armazenada no <span class="highlight">Instruction Register (IR)</span>.</p>
+                    
+                    <h3>Etapa 2: Decodificação (Decode)</h3>
+                    <p>A <span class="highlight">Unidade de Controle</span> interpreta a instrução e gera sinais de controle. Ela identifica qual operação deve ser realizada e quais registradores estão envolvidos.</p>
+                    
+                    <h3>Etapa 3: Execução (Execute)</h3>
+                    <p>A <span class="highlight">Unidade Lógica e Aritmética (ULA)</span> executa a operação especificada. O resultado é armazenado em um registrador ou na memória.</p>
+                    
+                    <h3>Por que se Repete?</h3>
+                    <p>Um programa consiste em múltiplas instruções. O ciclo se repete continuamente até que o programa termine ou um comando de parada seja executado. O Program Counter é incrementado para apontar para a próxima instrução.</p>
+                    
+                    <h3>Exemplo Prático</h3>
+                    <p>Se você digita 2 + 3 em uma calculadora:</p>
+                    <p>1. <span class="highlight">Busca:</span> CPU busca a instrução "somar"</p>
+                    <p>2. <span class="highlight">Decodificação:</span> Unidade de Controle identifica que é uma soma</p>
+                    <p>3. <span class="highlight">Execução:</span> ULA realiza 2 + 3 = 5</p>
+                `
+            },
+            "Arquitetura de Von Neumann": {
+                title: "Arquitetura de Von Neumann",
+                content: `
+                    <h3>Histórico</h3>
+                    <p>A arquitetura de Von Neumann foi proposta por John von Neumann em 1945 e revolucionou o design de computadores. É a base da maioria dos computadores modernos.</p>
+                    
+                    <h3>Princípio Fundamental</h3>
+                    <p>O princípio central é que <span class="highlight">dados e instruções são armazenados na mesma memória</span>. Isso permite que um programa modifique suas próprias instruções, criando programas mais flexíveis.</p>
+                    
+                    <h3>Componentes Principais</h3>
+                    <ul>
+                        <li><span class="highlight">Memória:</span> Armazena dados e instruções</li>
+                        <li><span class="highlight">CPU:</span> Executa as instruções</li>
+                        <li><span class="highlight">Unidade de Controle:</span> Coordena as operações</li>
+                        <li><span class="highlight">ULA:</span> Realiza operações matemáticas e lógicas</li>
+                        <li><span class="highlight">Registradores:</span> Armazenamento rápido temporário</li>
+                        <li><span class="highlight">Barramento:</span> Conecta os componentes</li>
+                    </ul>
+                    
+                    <h3>Vantagens</h3>
+                    <ul>
+                        <li>Simplicidade de design</li>
+                        <li>Flexibilidade (programas podem se modificar)</li>
+                        <li>Fácil de implementar</li>
+                    </ul>
+                    
+                    <h3>Limitações</h3>
+                    <ul>
+                        <li>Gargalo de Von Neumann: transferência de dados entre CPU e memória é lenta</li>
+                        <li>Não permite buscar dados e instruções simultaneamente</li>
+                    </ul>
+                `
+            },
+            "Arquitetura de Von Neumann vs Harvard": {
+                title: "Arquitetura de Von Neumann vs Harvard",
+                content: `
+                    <h3>Comparação Principal</h3>
+                    <p>A principal diferença entre as duas arquiteturas é como armazenam dados e instruções.</p>
+                    
+                    <h3>Von Neumann</h3>
+                    <ul>
+                        <li><span class="highlight">Uma memória única</span> para dados e instruções</li>
+                        <li>Mais simples de implementar</li>
+                        <li>Menor custo</li>
+                        <li>Gargalo: não pode buscar dados e instruções simultaneamente</li>
+                        <li>Usada em: computadores pessoais, servidores</li>
+                    </ul>
+                    
+                    <h3>Harvard</h3>
+                    <ul>
+                        <li><span class="highlight">Duas memórias separadas</span>: uma para dados, outra para instruções</li>
+                        <li>Pode buscar dados e instruções simultaneamente</li>
+                        <li>Mais rápida e eficiente</li>
+                        <li>Mais complexa e cara</li>
+                        <li>Usada em: microcontroladores, processadores de sinais digitais</li>
+                    </ul>
+                    
+                    <h3>Exemplo Prático</h3>
+                    <p><span class="highlight">Von Neumann:</span> Como uma biblioteca com um único corredor - você busca um livro (instrução) e depois volta para buscar dados.</p>
+                    <p><span class="highlight">Harvard:</span> Como duas bibliotecas separadas - você pode buscar um livro em uma enquanto busca dados na outra simultaneamente.</p>
+                `
+            },
+            "Arquitetura e Organização": {
+                title: "Arquitetura e Organização de Computadores",
+                content: `
+                    <h3>Diferença Fundamental</h3>
+                    <p>Muitas pessoas confundem esses dois conceitos, mas são diferentes:</p>
+                    
+                    <h3>Arquitetura de Computadores</h3>
+                    <p>Refere-se aos <span class="highlight">atributos visíveis ao programador</span>. É o que o programador "vê" quando escreve código.</p>
+                    <ul>
+                        <li>Conjunto de instruções (ISA - Instruction Set Architecture)</li>
+                        <li>Tipos de dados suportados</li>
+                        <li>Modos de endereçamento</li>
+                        <li>Registradores visíveis</li>
+                        <li>Exemplos: x86, ARM, MIPS</li>
+                    </ul>
+                    
+                    <h3>Organização de Computadores</h3>
+                    <p>Refere-se à <span class="highlight">implementação física</span> da arquitetura. É como o hardware está organizado internamente.</p>
+                    <ul>
+                        <li>Unidades funcionais (ULA, registradores, etc.)</li>
+                        <li>Tamanho do cache</li>
+                        <li>Velocidade do barramento</li>
+                        <li>Número de núcleos</li>
+                        <li>Tecnologia de fabricação</li>
+                    </ul>
+                    
+                    <h3>Exemplo Prático</h3>
+                    <p>Dois processadores Intel Core i7 podem ter a <span class="highlight">mesma arquitetura</span> (x86) mas <span class="highlight">organizações diferentes</span> (diferentes tamanhos de cache, velocidades, número de núcleos).</p>
+                `
+            },
+            "Conversão de Números": {
+                title: "Conversão de Números entre Bases",
+                content: `
+                    <h3>Sistemas de Numeração</h3>
+                    <p>Existem quatro sistemas principais usados em computação:</p>
+                    
+                    <h3>Sistema Binário (Base 2)</h3>
+                    <p>Usa apenas dígitos 0 e 1. É a base de toda computação digital.</p>
+                    <p class="code-block">Exemplo: 1010₂ = 1×2³ + 0×2² + 1×2¹ + 0×2⁰ = 8 + 0 + 2 + 0 = 10₁₀</p>
+                    
+                    <h3>Sistema Octal (Base 8)</h3>
+                    <p>Usa dígitos de 0 a 7. Frequentemente usado em sistemas Unix.</p>
+                    <p class="code-block">Exemplo: 12₈ = 1×8¹ + 2×8⁰ = 8 + 2 = 10₁₀</p>
+                    
+                    <h3>Sistema Decimal (Base 10)</h3>
+                    <p>O sistema que usamos no dia a dia. Usa dígitos de 0 a 9.</p>
+                    
+                    <h3>Sistema Hexadecimal (Base 16)</h3>
+                    <p>Usa dígitos de 0 a 9 e letras de A a F (10 a 15). Muito usado em programação.</p>
+                    <p class="code-block">Exemplo: A₁₆ = 10₁₀, F₁₆ = 15₁₀</p>
+                    
+                    <h3>Conversão para Decimal</h3>
+                    <p>Multiplique cada dígito pela base elevada à sua posição:</p>
+                    <p class="code-block">101₂ = 1×2² + 0×2¹ + 1×2⁰ = 4 + 0 + 1 = 5₁₀</p>
+                    
+                    <h3>Conversão de Decimal para Outra Base</h3>
+                    <p>Divida sucessivamente pela base e pegue os restos:</p>
+                    <p class="code-block">10₁₀ para binário:
+10 ÷ 2 = 5 resto 0
+5 ÷ 2 = 2 resto 1
+2 ÷ 2 = 1 resto 0
+1 ÷ 2 = 0 resto 1
+Resultado: 1010₂</p>
+                    
+                    <h3>Atalhos Úteis</h3>
+                    <ul>
+                        <li><span class="highlight">Binário ↔ Octal:</span> Agrupe dígitos binários em trios (da direita para esquerda)</li>
+                        <li><span class="highlight">Binário ↔ Hexadecimal:</span> Agrupe dígitos binários em quartetos</li>
+                    </ul>
+                `
+            },
+            "Aritmética Binária": {
+                title: "Aritmética Binária",
+                content: `
+                    <h3>Operações Básicas</h3>
+                    <p>A aritmética binária segue as mesmas regras da aritmética decimal, mas com apenas dois dígitos (0 e 1).</p>
+                    
+                    <h3>Adição Binária</h3>
+                    <p>Regras:</p>
+                    <ul>
+                        <li>0 + 0 = 0</li>
+                        <li>0 + 1 = 1</li>
+                        <li>1 + 0 = 1</li>
+                        <li>1 + 1 = 10 (0 com "vai um")</li>
+                        <li>1 + 1 + 1 = 11 (1 com "vai um")</li>
+                    </ul>
+                    
+                    <h3>Exemplo de Adição</h3>
+                    <p class="code-block">  0101 (5)
++ 0011 (3)
+-------
+  1000 (8)</p>
+                    
+                    <h3>Subtração Binária</h3>
+                    <p>Regras:</p>
+                    <ul>
+                        <li>0 - 0 = 0</li>
+                        <li>1 - 0 = 1</li>
+                        <li>1 - 1 = 0</li>
+                        <li>0 - 1 = 1 (com "empresta um")</li>
+                    </ul>
+                    
+                    <h3>Multiplicação Binária</h3>
+                    <p>Similar à multiplicação decimal:</p>
+                    <p class="code-block">    101 (5)
+  ×  11 (3)
+  ------
+    101
+  + 1010
+  ------
+   1111 (15)</p>
+                    
+                    <h3>Divisão Binária</h3>
+                    <p>Similar à divisão decimal, mas mais simples com apenas 0 e 1.</p>
+                `
+            },
+            "Unidade Central de Processamento": {
+                title: "Unidade Central de Processamento (CPU)",
+                content: `
+                    <h3>O que é a CPU?</h3>
+                    <p>A CPU é o "cérebro" do computador. Ela executa instruções, realiza cálculos e controla todas as operações do sistema.</p>
+                    
+                    <h3>Componentes Internos da CPU</h3>
+                    
+                    <h3>1. Registradores</h3>
+                    <p>Pequenas áreas de armazenamento muito rápidas dentro da CPU. Armazenam dados que estão sendo processados no momento.</p>
+                    <ul>
+                        <li><span class="highlight">Registrador de Acumulador (A):</span> Armazena resultados de operações</li>
+                        <li><span class="highlight">Program Counter (PC):</span> Aponta para a próxima instrução</li>
+                        <li><span class="highlight">Instruction Register (IR):</span> Armazena a instrução atual</li>
+                        <li><span class="highlight">Registradores de Propósito Geral:</span> Armazenam dados temporários</li>
+                    </ul>
+                    
+                    <h3>2. Unidade de Controle (CU)</h3>
+                    <p>Coordena todas as operações da CPU. Interpreta instruções e gera sinais de controle para os outros componentes.</p>
+                    
+                    <h3>3. Unidade Lógica e Aritmética (ULA)</h3>
+                    <p>Realiza operações matemáticas (adição, subtração, multiplicação, divisão) e operações lógicas (AND, OR, NOT, XOR).</p>
+                    
+                    <h3>4. Cache</h3>
+                    <p>Memória muito rápida que armazena dados frequentemente acessados. Existem três níveis:</p>
+                    <ul>
+                        <li><span class="highlight">L1:</span> Mais rápido, menor (32-64 KB)</li>
+                        <li><span class="highlight">L2:</span> Intermediário (256 KB - 1 MB)</li>
+                        <li><span class="highlight">L3:</span> Mais lento, maior (4-20 MB)</li>
+                    </ul>
+                    
+                    <h3>Características Importantes</h3>
+                    <ul>
+                        <li><span class="highlight">Frequência:</span> Medida em GHz, determina quantas operações por segundo</li>
+                        <li><span class="highlight">Núcleos:</span> CPUs modernas têm múltiplos núcleos para processamento paralelo</li>
+                        <li><span class="highlight">Arquitetura:</span> x86, ARM, MIPS, etc.</li>
+                    </ul>
+                `
+            },
+            "Memória": {
+                title: "Tipos de Memória",
+                content: `
+                    <h3>Hierarquia de Memória</h3>
+                    <p>Os computadores usam diferentes tipos de memória, cada uma com características próprias de velocidade, capacidade e custo.</p>
+                    
+                    <h3>Registradores</h3>
+                    <ul>
+                        <li><span class="highlight">Velocidade:</span> Mais rápida</li>
+                        <li><span class="highlight">Capacidade:</span> Muito pequena (bytes)</li>
+                        <li><span class="highlight">Localização:</span> Dentro da CPU</li>
+                        <li><span class="highlight">Tipo:</span> Volátil</li>
+                    </ul>
+                    
+                    <h3>Cache</h3>
+                    <ul>
+                        <li><span class="highlight">Velocidade:</span> Muito rápida</li>
+                        <li><span class="highlight">Capacidade:</span> Pequena (KB-MB)</li>
+                        <li><span class="highlight">Localização:</span> Dentro ou próxima à CPU</li>
+                        <li><span class="highlight">Tipo:</span> Volátil</li>
+                    </ul>
+                    
+                    <h3>RAM (Memória Principal)</h3>
+                    <ul>
+                        <li><span class="highlight">Velocidade:</span> Rápida</li>
+                        <li><span class="highlight">Capacidade:</span> Grande (GB)</li>
+                        <li><span class="highlight">Tipo:</span> <span class="highlight">Volátil</span> (perde dados ao desligar)</li>
+                        <li><span class="highlight">Função:</span> Armazena programas e dados em execução</li>
+                    </ul>
+                    
+                    <h3>Memória ROM</h3>
+                    <ul>
+                        <li><span class="highlight">Velocidade:</span> Mais lenta que RAM</li>
+                        <li><span class="highlight">Tipo:</span> <span class="highlight">Não-volátil</span> (mantém dados ao desligar)</li>
+                        <li><span class="highlight">Função:</span> Armazena instruções de inicialização (BIOS/UEFI)</li>
+                    </ul>
+                    
+                    <h3>Armazenamento Secundário</h3>
+                    <ul>
+                        <li><span class="highlight">HD (Hard Disk):</span> Lento, grande capacidade, não-volátil</li>
+                        <li><span class="highlight">SSD (Solid State Drive):</span> Rápido, grande capacidade, não-volátil</li>
+                    </ul>
+                    
+                    <h3>Resumo: Volátil vs Não-Volátil</h3>
+                    <p><span class="highlight">Volátil:</span> Perde dados ao desligar (RAM, Cache, Registradores)</p>
+                    <p><span class="highlight">Não-Volátil:</span> Mantém dados ao desligar (ROM, HD, SSD)</p>
+                `
+            },
+            "Sistemas de Numeração": {
+                title: "Sistemas de Numeração",
+                content: `
+                    <h3>Introdução</h3>
+                    <p>Um sistema de numeração é um conjunto de símbolos e regras para representar números. Em computação, usamos principalmente quatro sistemas.</p>
+                    
+                    <h3>Conceito de Base</h3>
+                    <p>A <span class="highlight">base</span> de um sistema de numeração determina quantos símbolos diferentes são usados.</p>
+                    
+                    <h3>Sistema Decimal (Base 10)</h3>
+                    <ul>
+                        <li>Símbolos: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9</li>
+                        <li>Usado no dia a dia</li>
+                        <li>Cada posição representa uma potência de 10</li>
+                        <li>Exemplo: 123₁₀ = 1×10² + 2×10¹ + 3×10⁰</li>
+                    </ul>
+                    
+                    <h3>Sistema Binário (Base 2)</h3>
+                    <ul>
+                        <li>Símbolos: 0, 1</li>
+                        <li>Base de toda computação digital</li>
+                        <li>Cada posição representa uma potência de 2</li>
+                        <li>Exemplo: 1010₂ = 1×2³ + 0×2² + 1×2¹ + 0×2⁰ = 10₁₀</li>
+                    </ul>
+                    
+                    <h3>Sistema Octal (Base 8)</h3>
+                    <ul>
+                        <li>Símbolos: 0, 1, 2, 3, 4, 5, 6, 7</li>
+                        <li>Usado em sistemas Unix/Linux</li>
+                        <li>Cada posição representa uma potência de 8</li>
+                        <li>Exemplo: 12₈ = 1×8¹ + 2×8⁰ = 10₁₀</li>
+                    </ul>
+                    
+                    <h3>Sistema Hexadecimal (Base 16)</h3>
+                    <ul>
+                        <li>Símbolos: 0-9 e A-F (onde A=10, B=11, ..., F=15)</li>
+                        <li>Muito usado em programação e endereços de memória</li>
+                        <li>Cada posição representa uma potência de 16</li>
+                        <li>Exemplo: 1A₁₆ = 1×16¹ + 10×16⁰ = 26₁₀</li>
+                    </ul>
+                    
+                    <h3>Por que Múltiplos Sistemas?</h3>
+                    <p>Cada sistema tem suas vantagens:</p>
+                    <ul>
+                        <li><span class="highlight">Binário:</span> Representa diretamente os bits (0 e 1)</li>
+                        <li><span class="highlight">Octal:</span> Compacto, fácil conversão com binário</li>
+                        <li><span class="highlight">Hexadecimal:</span> Muito compacto, fácil leitura para humanos</li>
+                    </ul>
+                `
+            },
+            "Gerações de Computadores": {
+                title: "Gerações de Computadores",
+                content: `
+                    <h3>Evolução da Computação</h3>
+                    <p>A história dos computadores pode ser dividida em gerações, cada uma marcada por avanços tecnológicos significativos.</p>
+                    
+                    <h3>1ª Geração (1946-1956): Válvulas Eletrônicas</h3>
+                    <ul>
+                        <li><span class="highlight">Tecnologia:</span> Válvulas eletrônicas (tubos de vácuo)</li>
+                        <li><span class="highlight">Tamanho:</span> Gigantesco (ocupava salas inteiras)</li>
+                        <li><span class="highlight">Velocidade:</span> Lenta (milhares de operações por segundo)</li>
+                        <li><span class="highlight">Confiabilidade:</span> Baixa (válvulas queimavam frequentemente)</li>
+                        <li><span class="highlight">Custo:</span> Extremamente alto</li>
+                        <li><span class="highlight">Exemplos:</span> ENIAC, UNIVAC</li>
+                    </ul>
+                    
+                    <h3>2ª Geração (1956-1963): Transistores</h3>
+                    <ul>
+                        <li><span class="highlight">Tecnologia:</span> Transistores (substituem válvulas)</li>
+                        <li><span class="highlight">Tamanho:</span> Menor (ainda ocupava salas, mas bem menor)</li>
+                        <li><span class="highlight">Velocidade:</span> Mais rápida (milhões de operações por segundo)</li>
+                        <li><span class="highlight">Confiabilidade:</span> Melhor (transistores são mais duráveis)</li>
+                        <li><span class="highlight">Custo:</span> Reduzido em relação à 1ª geração</li>
+                        <li><span class="highlight">Exemplos:</span> IBM 1620, IBM 7090</li>
+                    </ul>
+                    
+                    <h3>3ª Geração (1964-1971): Circuitos Integrados</h3>
+                    <ul>
+                        <li><span class="highlight">Tecnologia:</span> Circuitos Integrados (CI) - múltiplos transistores em um chip</li>
+                        <li><span class="highlight">Tamanho:</span> Muito menor (computadores de mesa começam)</li>
+                        <li><span class="highlight">Velocidade:</span> Muito mais rápida (bilhões de operações por segundo)</li>
+                        <li><span class="highlight">Custo:</span> Significativamente reduzido</li>
+                        <li><span class="highlight">Exemplos:</span> IBM System/360, PDP-8</li>
+                    </ul>
+                    
+                    <h3>4ª Geração (1971-1980): Microprocessadores</h3>
+                    <ul>
+                        <li><span class="highlight">Tecnologia:</span> Microprocessadores (CPU em um único chip)</li>
+                        <li><span class="highlight">Tamanho:</span> Pequeno (computadores pessoais surgem)</li>
+                        <li><span class="highlight">Velocidade:</span> Rápida (megahertz)</li>
+                        <li><span class="highlight">Custo:</span> Acessível para consumidores</li>
+                        <li><span class="highlight">Exemplos:</span> Apple II, Commodore 64, IBM PC</li>
+                    </ul>
+                    
+                    <h3>5ª Geração (1980-Presente): Computação Moderna</h3>
+                    <ul>
+                        <li><span class="highlight">Tecnologia:</span> Processadores multi-núcleo, GPU, IA</li>
+                        <li><span class="highlight">Tamanho:</span> Muito pequeno (smartphones, tablets, laptops)</li>
+                        <li><span class="highlight">Velocidade:</span> Muito rápida (gigahertz)</li>
+                        <li><span class="highlight">Características:</span> Internet, computação em nuvem, IA, machine learning</li>
+                        <li><span class="highlight">Exemplos:</span> Computadores pessoais, servidores, dispositivos móveis</li>
+                    </ul>
+                    
+                    <h3>Tendências Futuras</h3>
+                    <ul>
+                        <li>Computação quântica</li>
+                        <li>Processadores mais eficientes energeticamente</li>
+                        <li>Integração com IA e machine learning</li>
+                        <li>Computação em nuvem distribuída</li>
+                    </ul>
+                `
+            },
+            "Sistema Operacional": {
+                title: "Sistema Operacional",
+                content: `
+                    <h3>O que é um Sistema Operacional?</h3>
+                    <p>Um Sistema Operacional (SO) é um software que atua como intermediário entre o usuário/aplicativos e o hardware do computador. Gerencia recursos e fornece serviços.</p>
+                    
+                    <h3>Principais Funções</h3>
+                    
+                    <h3>1. Gerenciamento de Processos</h3>
+                    <p>O SO aloca tempo de processamento entre múltiplos programas (multitarefa).</p>
+                    <ul>
+                        <li>Cria e termina processos</li>
+                        <li>Aloca tempo de CPU</li>
+                        <li>Gerencia prioridades</li>
+                        <li>Permite que múltiplos programas rodem "simultaneamente"</li>
+                    </ul>
+                    
+                    <h3>2. Gerenciamento de Memória</h3>
+                    <p>O SO aloca e libera memória para programas.</p>
+                    <ul>
+                        <li>Aloca RAM para cada processo</li>
+                        <li>Protege espaços de memória (um programa não pode acessar a memória de outro)</li>
+                        <li>Gerencia memória virtual</li>
+                        <li>Libera memória quando um programa termina</li>
+                    </ul>
+                    
+                    <h3>3. Gerenciamento de Entrada/Saída (E/S)</h3>
+                    <p>O SO controla a comunicação com periféricos.</p>
+                    <ul>
+                        <li>Gerencia teclado, mouse, impressora, etc.</li>
+                        <li>Coordena acesso a dispositivos</li>
+                        <li>Fornece drivers para periféricos</li>
+                    </ul>
+                    
+                    <h3>4. Gerenciamento de Arquivos</h3>
+                    <ul>
+                        <li>Organiza arquivos em diretórios</li>
+                        <li>Controla permissões de acesso</li>
+                        <li>Gerencia espaço em disco</li>
+                    </ul>
+                    
+                    <h3>5. Segurança</h3>
+                    <ul>
+                        <li>Controla autenticação de usuários</li>
+                        <li>Gerencia permissões</li>
+                        <li>Protege contra acessos não autorizados</li>
+                    </ul>
+                    
+                    <h3>Tipos de Sistemas Operacionais</h3>
+                    
+                    <h3>Monousuário/Monotarefa</h3>
+                    <p>Um usuário, um programa por vez. Exemplo: DOS</p>
+                    
+                    <h3>Monousuário/Multitarefa</h3>
+                    <p>Um usuário, múltiplos programas. Exemplos: Windows, macOS</p>
+                    
+                    <h3>Multiusuário/Multitarefa</h3>
+                    <p>Múltiplos usuários, múltiplos programas. Exemplos: Linux, Unix</p>
+                    
+                    <h3>Tempo Real</h3>
+                    <p>Responde imediatamente a eventos. Usado em sistemas embarcados e industriais.</p>
+                    
+                    <h3>Exemplos Populares</h3>
+                    <ul>
+                        <li><span class="highlight">Windows:</span> Desenvolvido pela Microsoft</li>
+                        <li><span class="highlight">macOS:</span> Desenvolvido pela Apple</li>
+                        <li><span class="highlight">Linux:</span> Open-source, usado em servidores</li>
+                        <li><span class="highlight">Android:</span> Para dispositivos móveis</li>
+                        <li><span class="highlight">iOS:</span> Para iPhone/iPad</li>
+                    </ul>
+                `
+            }
+        };
+
+        // Estado da aplicação
+        let currentMode = 'content';
+        let currentTopic = null;
+        let currentFilter = 'all';
+        let currentCategory = null;
+        let currentIndex = 0;
+        let answeredQuestions = {};
+
+        // Funções auxiliares
+        function getFilteredQuestions() {
+            let filtered = questions;
+
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(q => q.type === currentFilter);
+            }
+
+            if (currentCategory) {
+                filtered = filtered.filter(q => q.category === currentCategory);
+            }
+
+            return filtered;
+        }
+
+        function getCategories() {
+            const categories = new Set(questions.map(q => q.category));
+            return Array.from(categories).sort();
+        }
+
+        function getTopics() {
+            return Object.keys(contentData).sort();
+        }
+
+        function renderSidebar() {
+            // Modo
+            document.querySelectorAll('[data-mode]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === currentMode);
+                btn.addEventListener('click', () => {
+                    currentMode = btn.dataset.mode;
+                    currentIndex = 0;
+                    currentTopic = null;
+                    render();
+                });
+            });
+
+            // Mostrar/esconder seções
+            document.getElementById('filterSection').style.display = currentMode === 'simulado' ? 'block' : 'none';
+            document.getElementById('categorySection').style.display = currentMode === 'simulado' ? 'block' : 'none';
+
+            if (currentMode === 'simulado') {
+                // Filtro de tipo
+                document.querySelectorAll('[data-filter]').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.filter === currentFilter);
+                    btn.addEventListener('click', () => {
+                        currentFilter = btn.dataset.filter;
+                        currentCategory = null;
+                        currentIndex = 0;
+                        render();
+                    });
+                });
+
+                // Categorias
+                const categoryList = document.getElementById('categoryList');
+                categoryList.innerHTML = '';
+
+                getCategories().forEach(category => {
+                    const button = document.createElement('button');
+                    button.className = `category-item ${currentCategory === category ? 'active' : ''}`;
+                    button.innerHTML = `
+                        <span>${category}</span>
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    `;
+                    button.addEventListener('click', () => {
+                        currentCategory = currentCategory === category ? null : category;
+                        currentIndex = 0;
+                        render();
+                    });
+                    categoryList.appendChild(button);
+                });
+            } else {
+                // Tópicos
+                const topicList = document.getElementById('topicList');
+                topicList.innerHTML = '';
+
+                getTopics().forEach(topic => {
+                    const button = document.createElement('button');
+                    button.className = `category-item ${currentTopic === topic ? 'active' : ''}`;
+                    button.innerHTML = `
+                        <span>${topic}</span>
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    `;
+                    button.addEventListener('click', () => {
+                        currentTopic = currentTopic === topic ? null : topic;
+                        render();
+                    });
+                    topicList.appendChild(button);
+                });
+            }
+        }
+
+        function renderContent() {
+            const contentArea = document.getElementById('contentArea');
+
+            if (currentMode === 'content') {
+                if (!currentTopic) {
+                    contentArea.innerHTML = `
+                        <div class="empty-state">
+                            <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                            </svg>
+                            <h2>Selecione um Tópico</h2>
+                            <p>Escolha um tópico na barra lateral para começar a estudar</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const topic = contentData[currentTopic];
+                contentArea.innerHTML = `
+                    <div class="content-section">
+                        <h1 class="content-title">${topic.title}</h1>
+                        <div class="content-card">
+                            ${topic.content}
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Simulado
+                const filtered = getFilteredQuestions();
+
+                if (filtered.length === 0) {
+                    contentArea.innerHTML = `
+                        <div class="empty-state">
+                            <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="9" y1="9" x2="15" y2="9"></line>
+                                <line x1="9" y1="15" x2="15" y2="15"></line>
+                            </svg>
+                            <h2>Nenhuma questão encontrada</h2>
+                            <p>Selecione uma categoria ou tipo de questão para começar</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const question = filtered[currentIndex];
+                const isAnswered = answeredQuestions[question.id];
+
+                let html = `
+                    <div class="progress-section">
+                        <div class="progress-header">
+                            <span>Progresso</span>
+                            <span class="current">${currentIndex + 1} de ${filtered.length}</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${((currentIndex + 1) / filtered.length) * 100}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-header">
+                            <div>
+                                <div class="question-number">Questão ${question.id}</div>
+                                <div class="question-category">${question.category}</div>
+                            </div>
+                            <div class="question-type">${question.type === 'multiple-choice' ? 'Múltipla Escolha' : 'Discursiva'}</div>
+                        </div>
+
+                        <div class="question-text">${question.question}</div>
+                `;
+
+                if (question.type === 'multiple-choice') {
+                    html += '<div class="options">';
+                    question.options.forEach((option, index) => {
+                        const isSelected = answeredQuestions[question.id]?.selected === index;
+                        const isCorrect = index === question.correctAnswer;
+                        const isWrong = isSelected && !isCorrect && isAnswered;
+
+                        let className = 'option';
+                        if (isAnswered) {
+                            if (isCorrect) className += ' correct';
+                            else if (isWrong) className += ' incorrect';
+                            className += ' answered';
+                        } else if (isSelected) {
+                            className += ' selected';
+                        }
+
+                        html += `
+                            <button class="${className}" onclick="selectOption(${index})" ${isAnswered ? 'disabled' : ''}>
+                                <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                                <div class="option-text">${option}</div>
+                                ${isAnswered && isCorrect ? '<svg class="option-icon" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                                ${isWrong ? '<svg class="option-icon" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>' : ''}
+                            </button>
+                        `;
+                    });
+                    html += '</div>';
+                } else {
+                    html += `
+                        <div class="discursive-note">
+                            Esta é uma questão discursiva. Revise a explicação abaixo para compreender o conceito.
+                        </div>
+                    `;
+                }
+
+                if (isAnswered) {
+                    const isCorrect = answeredQuestions[question.id]?.correct;
+                    html += `
+                        <div class="explanation">
+                            <div class="explanation-header" onclick="toggleExplanation(${question.id})">
+                                <span class="explanation-title">${isCorrect ? '✓ Resposta Correta!' : '✗ Resposta Incorreta'}</span>
+                                <svg class="explanation-toggle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </div>
+                            <div class="explanation-content" id="explanation-${question.id}">
+                                ${question.explanation}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                html += `
+                    <div class="button-group">
+                        ${!isAnswered && answeredQuestions[question.id]?.selected !== undefined ? `
+                            <button class="button" onclick="clearSelection()">Limpar</button>
+                            <button class="button primary" onclick="submitAnswer()">Verificar Resposta</button>
+                        ` : ''}
+                        ${isAnswered ? `
+                            <button class="button primary" onclick="nextQuestion()" ${currentIndex === filtered.length - 1 ? 'disabled' : ''}>
+                                Próxima Questão
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+
+                html += `
+                    <div class="navigation">
+                        <button class="nav-button" onclick="previousQuestion()" ${currentIndex === 0 ? 'disabled' : ''}>
+                            <svg style="width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="15 18 9 12 15 6"></polyline>
+                            </svg>
+                            Anterior
+                        </button>
+
+                        <div class="page-numbers">
+                            ${filtered.map((_, i) => `
+                                <button class="page-number ${i === currentIndex ? 'active' : ''}" onclick="goToQuestion(${i})">
+                                    ${i + 1}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <button class="nav-button" onclick="nextQuestion()" ${currentIndex === filtered.length - 1 ? 'disabled' : ''}>
+                            Próxima
+                            <svg style="width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-label">Total de Questões</div>
+                            <div class="stat-value">${filtered.length}</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Múltipla Escolha</div>
+                            <div class="stat-value">${filtered.filter(q => q.type === 'multiple-choice').length}</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Discursivas</div>
+                            <div class="stat-value">${filtered.filter(q => q.type === 'discursive').length}</div>
+                        </div>
+                    </div>
+                `;
+
+                contentArea.innerHTML = html;
+            }
+        }
+
+        function selectOption(index) {
+            const filtered = getFilteredQuestions();
+            const question = filtered[currentIndex];
+
+            if (!answeredQuestions[question.id]) {
+                answeredQuestions[question.id] = {};
+            }
+            answeredQuestions[question.id].selected = index;
+            renderContent();
+        }
+
+        function clearSelection() {
+            const filtered = getFilteredQuestions();
+            const question = filtered[currentIndex];
+            answeredQuestions[question.id].selected = undefined;
+            renderContent();
+        }
+
+        function submitAnswer() {
+            const filtered = getFilteredQuestions();
+            const question = filtered[currentIndex];
+            const selected = answeredQuestions[question.id].selected;
+
+            answeredQuestions[question.id].correct = selected === question.correctAnswer;
+            renderContent();
+        }
+
+        function toggleExplanation(questionId) {
+            const element = document.getElementById(`explanation-${questionId}`);
+            element.classList.toggle('open');
+            element.parentElement.querySelector('.explanation-toggle').classList.toggle('open');
+        }
+
+        function nextQuestion() {
+            const filtered = getFilteredQuestions();
+            if (currentIndex < filtered.length - 1) {
+                currentIndex++;
+                renderContent();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderContent();
+            }
+        }
+
+        function goToQuestion(index) {
+            currentIndex = index;
+            renderContent();
+        }
+
+        function render() {
+            renderSidebar();
+            renderContent();
+        }
+
+        // Inicializar
+        render();
+    </script>
+</body>
+</html>
